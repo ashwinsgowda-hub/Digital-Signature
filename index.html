@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Digital Signature Verification System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>
+            DIGITAL SIGNATURE
+            <span>VERIFICATION SYSTEM</span>
+        </h1>
+
+        <p>
+            RSA + SHA-256 Based Document Authentication
+        </p>
+
+    </div>
+
+
+
+    <!-- SYSTEM STATUS -->
+
+    <div class="status-card">
+
+        <h2>System Status</h2>
+
+        <div class="status-row">
+
+            <div>
+
+                <strong>RSA Private Key</strong>
+
+                {% if private_exists %}
+
+                    <span class="badge success-badge">
+                        Available
+                    </span>
+
+                {% else %}
+
+                    <span class="badge danger-badge">
+                        Not Generated
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <div>
+
+                <strong>RSA Public Key</strong>
+
+                {% if public_exists %}
+
+                    <span class="badge success-badge">
+                        Available
+                    </span>
+
+                {% else %}
+
+                    <span class="badge danger-badge">
+                        Not Generated
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <form action="/generate_keys"
+              method="POST">
+
+            <button class="key-button">
+
+                Generate RSA Key Pair
+
+            </button>
+
+        </form>
+
+    </div>
+
+
+
+    <!-- MESSAGE -->
+
+    {% if message %}
+
+        <div class="message {{ message_type }}">
+
+            {{ message }}
+
+        </div>
+
+    {% endif %}
+
+
+
+    <!-- MAIN GRID -->
+
+    <div class="main-grid">
+
+
+        <!-- SIGN DOCUMENT -->
+
+        <div class="card">
+
+            <div class="card-icon">
+                ✍
+            </div>
+
+            <h2>Sign Document</h2>
+
+            <p>
+                Upload a document to create a
+                digital signature using the
+                RSA private key.
+            </p>
+
+
+            <form action="/sign"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                <label>
+                    Select Document
+                </label>
+
+                <input
+                    type="file"
+                    name="document"
+                    required
+                >
+
+
+                <button
+                    type="submit"
+                    class="primary-button">
+
+                    Sign Document
+
+                </button>
+
+            </form>
+
+        </div>
+
+
+
+        <!-- VERIFY DOCUMENT -->
+
+        <div class="card">
+
+            <div class="card-icon">
+                ✓
+            </div>
+
+            <h2>Verify Document</h2>
+
+            <p>
+                Upload the signed document to
+                verify its authenticity and
+                integrity using the RSA public key.
+            </p>
+
+
+            <form action="/verify"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                <label>
+                    Select Signed Document
+                </label>
+
+                <input
+                    type="file"
+                    name="document"
+                    required
+                >
+
+
+                <button
+                    type="submit"
+                    class="verify-button">
+
+                    Verify Signature
+
+                </button>
+
+            </form>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- DOCUMENT INFORMATION -->
+
+    {% if filename %}
+
+    <div class="result-card">
+
+        <h2>
+            Document Information
+        </h2>
+
+
+        <div class="info-box">
+
+            <strong>Document:</strong>
+
+            <span>
+                {{ filename }}
+            </span>
+
+        </div>
+
+
+        {% if document_hash %}
+
+        <div class="info-box">
+
+            <strong>SHA-256 Hash:</strong>
+
+            <span class="hash">
+
+                {{ document_hash }}
+
+            </span>
+
+        </div>
+
+        {% endif %}
+
+
+
+        {% if signature %}
+
+        <div class="info-box">
+
+            <strong>Digital Signature:</strong>
+
+            <textarea
+                readonly>{{ signature }}</textarea>
+
+        </div>
+
+        {% endif %}
+
+
+    </div>
+
+    {% endif %}
+
+
+
+    <!-- VERIFICATION RESULT -->
+
+    {% if verification_status %}
+
+    <div class="verification-card">
+
+
+        <h2>
+            Verification Result
+        </h2>
+
+
+        <div class="result-grid">
+
+
+            <div class="result-item">
+
+                <span>
+                    Digital Signature
+                </span>
+
+                {% if verification_status == "VALID" %}
+
+                    <strong class="valid">
+                        VALID
+                    </strong>
+
+                {% else %}
+
+                    <strong class="invalid">
+                        INVALID
+                    </strong>
+
+                {% endif %}
+
+            </div>
+
+
+
+            <div class="result-item">
+
+                <span>
+                    Document Integrity
+                </span>
+
+                {% if integrity_status == "VERIFIED" %}
+
+                    <strong class="valid">
+                        VERIFIED
+                    </strong>
+
+                {% else %}
+
+                    <strong class="invalid">
+                        FAILED
+                    </strong>
+
+                {% endif %}
+
+            </div>
+
+
+
+            <div class="result-item">
+
+                <span>
+                    Document Authenticity
+                </span>
+
+                {% if authenticity_status == "VERIFIED" %}
+
+                    <strong class="valid">
+                        VERIFIED
+                    </strong>
+
+                {% else %}
+
+                    <strong class="invalid">
+                        FAILED
+                    </strong>
+
+                {% endif %}
+
+            </div>
+
+
+        </div>
+
+
+        {% if verification_status == "VALID" %}
+
+            <div class="final-result valid-box">
+
+                ✓ DOCUMENT IS AUTHENTIC
+
+            </div>
+
+        {% else %}
+
+            <div class="final-result invalid-box">
+
+                ⚠ DOCUMENT MAY HAVE BEEN TAMPERED
+
+            </div>
+
+        {% endif %}
+
+
+    </div>
+
+    {% endif %}
+
+
+
+    <!-- HOW IT WORKS -->
+
+    <div class="process-card">
+
+        <h2>
+            How the System Works
+        </h2>
+
+
+        <div class="process-flow">
+
+
+            <div class="process-step">
+
+                <div class="number">
+                    1
+                </div>
+
+                <h3>
+                    Document
+                </h3>
+
+                <p>
+                    Original document
+                </p>
+
+            </div>
+
+
+            <div class="arrow">
+                →
+            </div>
+
+
+            <div class="process-step">
+
+                <div class="number">
+                    2
+                </div>
+
+                <h3>
+                    SHA-256
+                </h3>
+
+                <p>
+                    Generate hash
+                </p>
+
+            </div>
+
+
+            <div class="arrow">
+                →
+            </div>
+
+
+            <div class="process-step">
+
+                <div class="number">
+                    3
+                </div>
+
+                <h3>
+                    RSA Private Key
+                </h3>
+
+                <p>
+                    Create signature
+                </p>
+
+            </div>
+
+
+            <div class="arrow">
+                →
+            </div>
+
+
+            <div class="process-step">
+
+                <div class="number">
+                    4
+                </div>
+
+                <h3>
+                    Signature
+                </h3>
+
+                <p>
+                    Secure output
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+        <div class="verification-flow">
+
+            <strong>
+                Verification:
+            </strong>
+
+            Document + Digital Signature
+            →
+            SHA-256 + RSA Public Key
+            →
+            VALID / INVALID
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            Digital Signature Verification System
+        </p>
+
+        <p>
+            RSA 2048-bit • SHA-256 • RSA-PSS
+        </p>
+
+    </footer>
+
+
+</div>
+
+
+</body>
+
+</html>

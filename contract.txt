@@ -1,0 +1,14 @@
+DEFENCE EQUIPMENT SUPPLY AGREEMENT
+
+Contract ID: DEF001
+
+Equipment: Radar System
+
+Quantity: 10
+
+Supplier: ABC Defence Systems
+
+Amount: 900000
+
+This document is digitally signed for authenticity
+and integrity verification.
